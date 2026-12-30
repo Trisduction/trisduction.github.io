@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Trisduction</title>
+<style>
+  :root{
+    --bg:#F5F5F3;
+    --card:#ffffff;
+    --card-soft:#FAFAF7;
+    --ink:#141412;
+    --muted:#5c5a55;
+    --faint:#8a8780;
+    --rule:#E4E2DC;
+    --dark:#0F0F11;
+    --dark-soft:#1A1A1D;
+    --red:#C8210F;
+    --red-bright:#FF5A45;
+    --shadow:0 1px 2px rgba(15,15,17,.04), 0 12px 32px -12px rgba(15,15,17,.10);
+    --shadow-lift:0 2px 4px rgba(15,15,17,.05), 0 20px 40px -16px rgba(15,15,17,.16);
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", Times, serif;
+    --sans: ui-sans-system, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131315;
+      --card:#1E1E20;
+      --card-soft:#262628;
+      --ink:#F2F0EB;
+      --muted:#a8a49b;
+      --faint:#7d7a73;
+      --rule:#333336;
+      --shadow:0 1px 2px rgba(0,0,0,.30), 0 12px 32px -12px rgba(0,0,0,.45);
+      --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 20px 40px -16px rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box}
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:radial-gradient(rgba(15,15,17,.055) 1px, transparent 1px);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.65;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  @media (prefers-color-scheme: dark){
+    body{ background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); }
+  }
+  ::selection{ background:rgba(200,33,15,.16); }
+  a{ color:var(--red); text-decoration:none; }
+  a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--red);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+  .wrap{ max-width:1060px; margin:0 auto; padding:28px 20px 0; }
+  @media (min-width:720px){ .wrap{ padding:44px 32px 0; } }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden;
+    background:var(--dark);
+    background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size:22px 22px;
+    color:#F5F3EE; border-radius:36px;
+    padding:52px 32px 44px; margin-bottom:20px;
+    box-shadow:var(--shadow-lift);
+  }
+  @media (min-width:720px){ .hero{ padding:76px 64px 60px; } }
+  .hero::after{
+    content:""; position:absolute; top:-140px; right:-140px;
+    width:340px; height:340px; border-radius:50%;
+    border:1px solid rgba(255,90,69,.28);
+    box-shadow:0 0 0 44px rgba(255,90,69,.05), 0 0 0 88px rgba(255,90,69,.03);
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    display:flex; align-items:center; gap:14px;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:#B9B5AC; margin:0 0 34px;
+  }
+  .hero-eyebrow::before{ content:""; width:44px; height:3px; background:var(--red-bright); border-radius:2px; flex:none; }
+  h1{
+    font-family:var(--serif); font-size:clamp(58px, 11.5vw, 118px);
+    line-height:.98; font-weight:400; letter-spacing:-0.025em;
+    margin:0 0 26px; color:#FFFFFF;
+  }
+  h1::after{ content:"."; color:var(--red-bright); }
+  .tagline{
+    font-family:var(--serif); font-size:clamp(21px, 3.4vw, 27px);
+    line-height:1.42; font-style:italic; color:#E9E6DE;
+    margin:0 0 40px; max-width:600px;
+  }
+  .hero-meta{ display:flex; flex-wrap:wrap; gap:10px; padding-top:28px; border-top:1px solid rgba(255,255,255,.14); position:relative; z-index:1; }
+  .meta-chip{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.06em;
+    color:#CFCBC2; border:1px solid rgba(255,255,255,.18);
+    border-radius:999px; padding:9px 16px; min-height:40px;
+  }
+  .meta-chip .k{ color:var(--red-bright); text-transform:uppercase; letter-spacing:.14em; font-size:11px; flex:none; }
+  .meta-chip a{ color:#FFFFFF; word-break:break-all; }
+  .meta-chip a:hover{ color:var(--red-bright); }
+
+  /* ---------- Tabs ---------- */
+  .tabbar-wrap{
+    background:var(--card); border:1px solid var(--rule); border-radius:999px;
+    padding:6px; margin-bottom:28px; box-shadow:var(--shadow);
+  }
+  .tabbar{
+    display:flex; flex-wrap:wrap; gap:4px;
+  }
+  .tab-btn{
+    appearance:none; border:0; background:transparent; cursor:pointer;
+    font-family:var(--mono); font-size:12.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); padding:12px 18px; border-radius:999px; min-height:44px;
+    flex:1 1 auto; text-align:center; white-space:nowrap;
+    transition:background .2s ease, color .2s ease;
+  }
+  .tab-btn:hover{ color:var(--ink); background:var(--card-soft); }
+  .tab-btn[aria-selected="true"]{ background:var(--dark); color:#fff; }
+  @media (prefers-color-scheme: dark){
+    .tab-btn[aria-selected="true"]{ background:#F2F0EB; color:#141412; }
+  }
+  @media (max-width:640px){
+    .tabbar-wrap{ border-radius:24px; }
+    .tab-btn{ flex:1 1 30%; font-size:11.5px; padding:11px 10px; }
+  }
+
+  /* ---------- Section cards ---------- */
+  main{ display:flex; flex-direction:column; gap:28px; }
+  .tabpanel{ display:flex; flex-direction:column; gap:28px; }
+  .tabpanel[hidden]{ display:none; }
+  section.card{
+    background:var(--card); border:1px solid var(--rule);
+    border-radius:28px; padding:34px 26px 38px; box-shadow:var(--shadow);
+  }
+  @media (min-width:720px){ section.card{ padding:44px 48px 48px; } }
+  .eyebrow{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--red); margin:0 0 14px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::after{ content:""; flex:1; height:1px; background:var(--rule); }
+  h2{
+    font-family:var(--serif); font-size:clamp(28px, 4.6vw, 38px);
+    font-weight:400; line-height:1.15; letter-spacing:-0.015em;
+    color:var(--ink); margin:0 0 22px;
+  }
+  section.card p{ font-size:17.5px; line-height:1.72; color:var(--ink); margin:0 0 18px; max-width:68ch; }
+  section.card p:last-child{ margin-bottom:0; }
+  .intro{ margin-bottom:24px !important; }
+  .intro a{ font-weight:600; }
+  .count-note{
+    font-family:var(--mono); font-size:12.5px; color:var(--muted); letter-spacing:.04em;
+    margin:-8px 0 22px;
+  }
+
+  section.card--dark{ background:var(--dark); border-color:var(--dark); color:#F5F3EE; }
+  section.card--dark .eyebrow{ color:var(--red-bright); }
+  section.card--dark .eyebrow::after{ background:rgba(255,255,255,.14); }
+  section.card--dark h2{ color:#FFFFFF; }
+  section.card--dark p{ color:#DDD9D0; }
+
+  /* ---------- Record lists ---------- */
+  ul.records{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  ul.records li{
+    background:var(--card-soft); border:1px solid var(--rule);
+    border-radius:18px; padding:20px 22px;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  ul.records li:hover{ transform:translateY(-3px); box-shadow:var(--shadow-lift); border-color:rgba(200,33,15,.35); }
+  .paper-title{
+    display:block; font-family:var(--serif); font-size:19.5px;
+    line-height:1.38; color:var(--ink); margin-bottom:8px;
+  }
+  a.paper-title{ color:var(--ink); }
+  a.paper-title:hover{ color:var(--red); text-decoration:none; }
+  li:hover .paper-title{ color:var(--red); }
+  .paper-meta{
+    display:block; font-family:var(--mono); font-size:12.5px;
+    line-height:1.6; letter-spacing:.02em; color:var(--muted);
+  }
+  .paper-meta a{
+    display:inline-flex; align-items:center; min-height:32px;
+    color:var(--red); font-weight:600; word-break:break-all;
+  }
+  .paper-meta a::after{ content:"↗"; margin-left:5px; font-size:11px; transition:transform .2s ease; }
+  .paper-meta a:hover::after{ transform:translate(2px,-2px); }
+  .numeral{ font-style:italic; color:var(--red); margin-right:2px; }
+
+  footer{
+    margin-top:36px; padding:28px 16px 44px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em;
+    line-height:1.7; color:var(--faint); text-align:center;
+  }
+  footer .dot{ color:var(--red); }
+  footer a{ color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    ul.records li, .paper-meta a::after, .tab-btn{ transition:none; }
+    ul.records li:hover{ transform:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="hero-eyebrow">An independent research program</p>
+    <h1>Trisduction</h1>
+    <p class="tagline">A verification architecture at the certification layer beneath inference.</p>
+    <div class="hero-meta">
+      <span class="meta-chip"><span class="k">Public Git</span> <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a></span>
+      <span class="meta-chip"><span class="k">Contact</span> <a href="mailto:islamm@alumni.iu.edu">islamm@alumni.iu.edu</a></span>
+    </div>
+  </header>
+
+  <div class="tabbar-wrap">
+    <div class="tabbar" role="tablist" aria-label="Corpus sections">
+      <button class="tab-btn" role="tab" id="tab-foundation" aria-controls="panel-foundation" aria-selected="true" data-tab="foundation">Foundation</button>
+      <button class="tab-btn" role="tab" id="tab-mathematics" aria-controls="panel-mathematics" aria-selected="false" tabindex="-1" data-tab="mathematics">Mathematics</button>
+      <button class="tab-btn" role="tab" id="tab-physics" aria-controls="panel-physics" aria-selected="false" tabindex="-1" data-tab="physics">Physics</button>
+      <button class="tab-btn" role="tab" id="tab-philosophy" aria-controls="panel-philosophy" aria-selected="false" tabindex="-1" data-tab="philosophy">Philosophy</button>
+      <button class="tab-btn" role="tab" id="tab-metaphysics" aria-controls="panel-metaphysics" aria-selected="false" tabindex="-1" data-tab="metaphysics">Metaphysics</button>
+      <button class="tab-btn" role="tab" id="tab-theology" aria-controls="panel-theology" aria-selected="false" tabindex="-1" data-tab="theology">Theology</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- FOUNDATION -->
+    <div class="tabpanel" role="tabpanel" id="panel-foundation" aria-labelledby="tab-foundation">
+      <section class="card" aria-labelledby="what">
+        <p class="eyebrow">Foundation — Overview</p>
+        <h2 id="what">What Trisduction is</h2>
+        <p>For twenty-five centuries the theory of inference has asked how warrant moves from evidence to conclusion, and its principal instruments, deduction, induction, abduction, Hegelian dialectic, consilience, and Bayesian credence, were each built to answer that question. None of them answers whether the evidence structure on which the move runs is itself sound. Trisduction works at that layer: complete factual claims decompose, under a reproducible deletion test, into exactly three independent warrant lines, formal, empirical, and registrational; the three lines close on a fourth point into twelve directed verification conditions; and the verdict takes closed form, with a three-state output: sealed, broken, under-determined.</p>
+        <p>The corpus below applies that architecture across mathematics, physics, and scripture. Every paper is machine-checked in Lean 4, and every paper carries its kernel with it.</p>
+      </section>
+
+      <section class="card" aria-labelledby="anchors">
+        <p class="eyebrow">Foundation — Anchors</p>
+        <h2 id="anchors">The anchor records</h2>
+        <ul class="records">
+          <li>
+            <span class="paper-title">A Formal Proof of the Riemann Hypothesis: The Twin Binder, One Locus</span>
+            <span class="paper-meta">v2.0.0, 2026-10-15 &nbsp;·&nbsp; Zenodo <a href="https://doi.org/10.5281/zenodo.23357512">10.5281/zenodo.23357512</a></span>
+          </li>
+          <li>
+            <span class="paper-title">The Completed Formal Closure of the Riemann Hypothesis</span>
+            <span class="paper-meta">2026-10-16 &nbsp;·&nbsp; Zenodo <a href="https://doi.org/10.5281/zenodo.23334982">10.5281/zenodo.23334982</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Which Completed Proof of the Riemann Hypothesis Came First in Public?</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24880616">24880616</a></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- MATHEMATICS -->
+    <div class="tabpanel" role="tabpanel" id="panel-mathematics" aria-labelledby="tab-mathematics" hidden>
+      <section class="card" aria-labelledby="math-h">
+        <p class="eyebrow">Mathematics</p>
+        <h2 id="math-h">Mathematics</h2>
+        <p class="count-note">7 works · Manuscripts and Lean kernels in the <a href="https://github.com/1000sapients/Trisduction">public library</a></p>
+        <ul class="records">
+          <li>
+            <span class="paper-title">Identity of the Generalized Riemann Hypothesis</span>
+            <span class="paper-meta">Edition 1.1.0 &nbsp;·&nbsp; Zenodo <a href="https://doi.org/10.5281/zenodo.25055112">10.5281/zenodo.25055112</a></span>
+          </li>
+          <li>
+            <span class="paper-title">The Completed Formal Closure of the Riemann Hypothesis</span>
+            <span class="paper-meta">Zenodo <a href="https://doi.org/10.5281/zenodo.23334982">10.5281/zenodo.23334982</a></span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://github.com/1000sapients/Trisduction">The Unconditional Proof of the Inescapable Form of the Riemann Hypothesis</a>
+            <span class="paper-meta">Public library · <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a></span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://github.com/1000sapients/Trisduction">A Theorem-Grade Proof of the Identity of P ≠ NP: The Vacant Seat</a>
+            <span class="paper-meta">Public library · <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a></span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://github.com/1000sapients/Trisduction">The Unconditional Proof of the Inescapable Form of P ≠ NP</a>
+            <span class="paper-meta">Public library · <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a></span>
+          </li>
+          <li>
+            <span class="paper-title">There Is No Master Key</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24621641">24621641</a></span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://github.com/1000sapients/Trisduction">Axiom Loophole: What a Lean Proof Certifies and What Its Vacuous Definitions Leave Unsaid</a>
+            <span class="paper-meta">Public library · <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- PHYSICS -->
+    <div class="tabpanel" role="tabpanel" id="panel-physics" aria-labelledby="tab-physics" hidden>
+      <section class="card" aria-labelledby="physics-h">
+        <p class="eyebrow">Physics</p>
+        <h2 id="physics-h">Physics</h2>
+        <p class="count-note">7 works · Manuscripts and Lean kernels in the <a href="https://github.com/1000sapients/Trisduction">public library</a></p>
+        <ul class="records">
+          <li>
+            <span class="paper-title">Quantum Mechanics Foundation</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24654115">24654115</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Generalized Quantization</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24564491">24564491</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Gravity and Quantum Gravity</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24613521">24613521</a></span>
+          </li>
+          <li>
+            <span class="paper-title">The Nuclear Forces as a New Mathematical Theorem</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24524874">24524874</a></span>
+          </li>
+          <li>
+            <span class="paper-title">The Irreducible Triad</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24818764">24818764</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Immanent Gravity</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24551799">24551799</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Dark Matter</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24528559">24528559</a></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- PHILOSOPHY -->
+    <div class="tabpanel" role="tabpanel" id="panel-philosophy" aria-labelledby="tab-philosophy" hidden>
+      <section class="card" aria-labelledby="philosophy-h">
+        <p class="eyebrow">Philosophy</p>
+        <h2 id="philosophy-h">Philosophy</h2>
+        <p class="count-note">2 works · Manuscripts and Lean kernels in the <a href="https://github.com/1000sapients/Trisduction">public library</a></p>
+        <ul class="records">
+          <li>
+            <span class="paper-title">Deduction, Induction, Abduction and Epistemic Completion by Trisduction</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24855824">24855824</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Furqan for Artificial Substrates: The Criterion as a Theorem</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24125960">24125960</a></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- METAPHYSICS -->
+    <div class="tabpanel" role="tabpanel" id="panel-metaphysics" aria-labelledby="tab-metaphysics" hidden>
+      <section class="card" aria-labelledby="metaphysics-h">
+        <p class="eyebrow">Metaphysics</p>
+        <h2 id="metaphysics-h">Metaphysics</h2>
+        <p class="count-note">1 work · Manuscript and Lean kernel in the <a href="https://github.com/1000sapients/Trisduction">public library</a></p>
+        <ul class="records">
+          <li>
+            <span class="paper-title">The Fourth Ground</span>
+            <span class="paper-meta">Zenodo <a href="https://doi.org/10.5281/zenodo.25285973">10.5281/zenodo.25285973</a></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- THEOLOGY -->
+    <div class="tabpanel" role="tabpanel" id="panel-theology" aria-labelledby="tab-theology" hidden>
+      <section class="card" aria-labelledby="theology-h">
+        <p class="eyebrow">Theology</p>
+        <h2 id="theology-h">Theology</h2>
+        <p class="count-note">8 works · Including the four Ibn Arabi Indictments, deposited 29 December 2026 — each proven in Lean, each kernel travels with its paper.</p>
+        <ul class="records">
+          <li>
+            <span class="paper-title"><span class="numeral">I.</span>&nbsp; Ibn Arabi Is Wrong at His Own Core</span>
+            <span class="paper-meta"><a href="https://doi.org/10.5281/zenodo.25736837">10.5281/zenodo.25736837</a></span>
+          </li>
+          <li>
+            <span class="paper-title"><span class="numeral">II.</span>&nbsp; Ibn Arabi Is Wrong About the World</span>
+            <span class="paper-meta"><a href="https://doi.org/10.5281/zenodo.25736865">10.5281/zenodo.25736865</a></span>
+          </li>
+          <li>
+            <span class="paper-title"><span class="numeral">III.</span>&nbsp; Ibn Arabi Is Wrong About Existence</span>
+            <span class="paper-meta"><a href="https://doi.org/10.5281/zenodo.25736839">10.5281/zenodo.25736839</a></span>
+          </li>
+          <li>
+            <span class="paper-title"><span class="numeral">IV.</span>&nbsp; Reason Is the Gift, and It Is Not Nothing</span>
+            <span class="paper-meta"><a href="https://doi.org/10.5281/zenodo.25751701">10.5281/zenodo.25751701</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Guardians of the Sealed Office</span>
+            <span class="paper-meta">v1.0.5 &nbsp;·&nbsp; Zenodo <a href="https://doi.org/10.5281/zenodo.25566786">10.5281/zenodo.25566786</a></span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://github.com/1000sapients/Trisduction">Riemann Hypothesis as Qadar at One-Half: Tawhid of the Zeros as the Decreed Line</a>
+            <span class="paper-meta">Public library · <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a></span>
+          </li>
+          <li>
+            <span class="paper-title">The Seat and the Sower</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/24822271">24822271</a></span>
+          </li>
+          <li>
+            <span class="paper-title">Quranic Christology</span>
+            <span class="paper-meta">Zenodo record <a href="https://zenodo.org/records/21756248">21756248</a></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card card--dark" aria-labelledby="provenance">
+      <p class="eyebrow">Provenance</p>
+      <h2 id="provenance">Provenance</h2>
+      <p>Every work in this corpus is deposited publicly before it is submitted anywhere: the public git history and the Zenodo records above are the timestamps of record. AI disclosure: content, gate, logic and seed are developed manually by the author; AI agents (Anthropic Claude, principally) performed the Lean compilation, stress testing, adversarial review and scribal preparation, as disclosed in each paper. AI is not an author.</p>
+    </section>
+  </main>
+
+  <footer>
+    Trisduction <span class="dot">·</span> All papers are published under CC BY 4.0 unless a record states otherwise.<br>
+    Public library: <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a>
+  </footer>
+
+</div>
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var panels = {};
+  tabs.forEach(function(t){ panels[t.getAttribute('data-tab')] = document.getElementById('panel-' + t.getAttribute('data-tab')); });
+  function activate(key, focus){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === key;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if(on && focus) t.focus();
+    });
+    Object.keys(panels).forEach(function(k){
+      if(panels[k]) panels[k].hidden = (k !== key);
+    });
+    try{ history.replaceState(null,'','#'+key); }catch(e){}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ activate(t.getAttribute('data-tab'), false); });
+    t.addEventListener('keydown', function(e){
+      var idx = null;
+      if(e.key === 'ArrowRight') idx = (i+1) % tabs.length;
+      else if(e.key === 'ArrowLeft') idx = (i-1+tabs.length) % tabs.length;
+      else if(e.key === 'Home') idx = 0;
+      else if(e.key === 'End') idx = tabs.length-1;
+      if(idx !== null){ e.preventDefault(); activate(tabs[idx].getAttribute('data-tab'), true); }
+    });
+  });
+  var initial = (location.hash||'').replace('#','');
+  if(panels[initial]) activate(initial, false);
+})();
+</script>
+</body>
+</html>
