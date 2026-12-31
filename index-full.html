@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Trisduction</title>
+<style>
+  :root{
+    --bg:#F5F5F3;
+    --card:#ffffff;
+    --card-soft:#FAFAF7;
+    --ink:#141412;
+    --muted:#5c5a55;
+    --faint:#8a8780;
+    --rule:#E4E2DC;
+    --dark:#0F0F11;
+    --dark-soft:#1A1A1D;
+    --red:#C8210F;
+    --red-bright:#FF5A45;
+    --shadow:0 1px 2px rgba(15,15,17,.04), 0 12px 32px -12px rgba(15,15,17,.10);
+    --shadow-lift:0 2px 4px rgba(15,15,17,.05), 0 20px 40px -16px rgba(15,15,17,.16);
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", Times, serif;
+    --sans: ui-sans-system, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131315;
+      --card:#1E1E20;
+      --card-soft:#262628;
+      --ink:#F2F0EB;
+      --muted:#a8a49b;
+      --faint:#7d7a73;
+      --rule:#333336;
+      --shadow:0 1px 2px rgba(0,0,0,.30), 0 12px 32px -12px rgba(0,0,0,.45);
+      --shadow-lift:0 2px 4px rgba(0,0,0,.35), 0 20px 40px -16px rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box}
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:radial-gradient(rgba(15,15,17,.055) 1px, transparent 1px);
+    background-size:22px 22px;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.65;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  @media (prefers-color-scheme: dark){
+    body{ background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); }
+  }
+  ::selection{ background:rgba(200,33,15,.16); }
+  a{ color:var(--red); text-decoration:none; }
+  a:hover{ color:var(--red); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--red);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+  .wrap{ max-width:1060px; margin:0 auto; padding:28px 20px 0; }
+  @media (min-width:720px){ .wrap{ padding:44px 32px 0; } }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; overflow:hidden;
+    background:var(--dark);
+    background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size:22px 22px;
+    color:#F5F3EE; border-radius:36px;
+    padding:52px 32px 44px; margin-bottom:20px;
+    box-shadow:var(--shadow-lift);
+  }
+  @media (min-width:720px){ .hero{ padding:76px 64px 60px; } }
+  .hero::after{
+    content:""; position:absolute; top:-140px; right:-140px;
+    width:340px; height:340px; border-radius:50%;
+    border:1px solid rgba(255,90,69,.28);
+    box-shadow:0 0 0 44px rgba(255,90,69,.05), 0 0 0 88px rgba(255,90,69,.03);
+    pointer-events:none;
+  }
+  .hero-eyebrow{
+    display:flex; align-items:center; gap:14px;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:#B9B5AC; margin:0 0 34px;
+  }
+  .hero-eyebrow::before{ content:""; width:44px; height:3px; background:var(--red-bright); border-radius:2px; flex:none; }
+  h1{
+    font-family:var(--serif); font-size:clamp(58px, 11.5vw, 118px);
+    line-height:.98; font-weight:400; letter-spacing:-0.025em;
+    margin:0 0 26px; color:#FFFFFF;
+  }
+  h1::after{ content:"."; color:var(--red-bright); }
+  .tagline{
+    font-family:var(--serif); font-size:clamp(21px, 3.4vw, 27px);
+    line-height:1.42; font-style:italic; color:#E9E6DE;
+    margin:0 0 40px; max-width:600px;
+  }
+  .hero-meta{ display:flex; flex-wrap:wrap; gap:10px; padding-top:28px; border-top:1px solid rgba(255,255,255,.14); position:relative; z-index:1; }
+  .meta-chip{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.06em;
+    color:#CFCBC2; border:1px solid rgba(255,255,255,.18);
+    border-radius:999px; padding:9px 16px; min-height:40px;
+  }
+  .meta-chip .k{ color:var(--red-bright); text-transform:uppercase; letter-spacing:.14em; font-size:11px; flex:none; }
+  .meta-chip a{ color:#FFFFFF; word-break:break-all; }
+  .meta-chip a:hover{ color:var(--red-bright); }
+
+  /* ---------- Tabs ---------- */
+  .tabbar-wrap{
+    background:var(--card); border:1px solid var(--rule); border-radius:999px;
+    padding:6px; margin-bottom:28px; box-shadow:var(--shadow);
+  }
+  .tabbar{
+    display:flex; flex-wrap:wrap; gap:4px;
+  }
+  .tab-btn{
+    appearance:none; border:0; background:transparent; cursor:pointer;
+    font-family:var(--mono); font-size:12.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--muted); padding:12px 18px; border-radius:999px; min-height:44px;
+    flex:1 1 auto; text-align:center; white-space:nowrap;
+    transition:background .2s ease, color .2s ease;
+  }
+  .tab-btn:hover{ color:var(--ink); background:var(--card-soft); }
+  .tab-btn[aria-selected="true"]{ background:var(--dark); color:#fff; }
+  @media (prefers-color-scheme: dark){
+    .tab-btn[aria-selected="true"]{ background:#F2F0EB; color:#141412; }
+  }
+  @media (max-width:640px){
+    .tabbar-wrap{ border-radius:24px; }
+    .tab-btn{ flex:1 1 30%; font-size:11.5px; padding:11px 10px; }
+  }
+
+  /* ---------- Section cards ---------- */
+  main{ display:flex; flex-direction:column; gap:28px; }
+  .tabpanel{ display:flex; flex-direction:column; gap:28px; }
+  .tabpanel[hidden]{ display:none; }
+  section.card{
+    background:var(--card); border:1px solid var(--rule);
+    border-radius:28px; padding:34px 26px 38px; box-shadow:var(--shadow);
+  }
+  @media (min-width:720px){ section.card{ padding:44px 48px 48px; } }
+  .eyebrow{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--red); margin:0 0 14px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .eyebrow::after{ content:""; flex:1; height:1px; background:var(--rule); }
+  h2{
+    font-family:var(--serif); font-size:clamp(28px, 4.6vw, 38px);
+    font-weight:400; line-height:1.15; letter-spacing:-0.015em;
+    color:var(--ink); margin:0 0 22px;
+  }
+  section.card p{ font-size:17.5px; line-height:1.72; color:var(--ink); margin:0 0 18px; max-width:68ch; }
+  section.card p:last-child{ margin-bottom:0; }
+  .intro{ margin-bottom:24px !important; }
+  .intro a{ font-weight:600; }
+  .count-note{
+    font-family:var(--mono); font-size:12.5px; color:var(--muted); letter-spacing:.04em;
+    margin:-8px 0 22px;
+  }
+
+  section.card--dark{ background:var(--dark); border-color:var(--dark); color:#F5F3EE; }
+  section.card--dark .eyebrow{ color:var(--red-bright); }
+  section.card--dark .eyebrow::after{ background:rgba(255,255,255,.14); }
+  section.card--dark h2{ color:#FFFFFF; }
+  section.card--dark p{ color:#DDD9D0; }
+
+  /* ---------- Record lists ---------- */
+  ul.records{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  ul.records li{
+    background:var(--card-soft); border:1px solid var(--rule);
+    border-radius:18px; padding:20px 22px;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  ul.records li:hover{ transform:translateY(-3px); box-shadow:var(--shadow-lift); border-color:rgba(200,33,15,.35); }
+  .paper-title{
+    display:block; font-family:var(--serif); font-size:19.5px;
+    line-height:1.38; color:var(--ink); margin-bottom:8px;
+  }
+  a.paper-title{ color:var(--ink); }
+  a.paper-title:hover{ color:var(--red); text-decoration:none; }
+  li:hover .paper-title{ color:var(--red); }
+  .paper-meta{
+    display:block; font-family:var(--mono); font-size:12.5px;
+    line-height:1.6; letter-spacing:.02em; color:var(--muted);
+  }
+  .paper-meta a{
+    display:inline-flex; align-items:center; min-height:32px;
+    color:var(--red); font-weight:600; word-break:break-all;
+  }
+  .paper-meta a::after{ content:"↗"; margin-left:5px; font-size:11px; transition:transform .2s ease; }
+  .paper-meta a:hover::after{ transform:translate(2px,-2px); }
+  .numeral{ font-style:italic; color:var(--red); margin-right:2px; }
+
+  footer{
+    margin-top:36px; padding:28px 16px 44px;
+    font-family:var(--mono); font-size:12px; letter-spacing:.08em;
+    line-height:1.7; color:var(--faint); text-align:center;
+  }
+  footer .dot{ color:var(--red); }
+  footer a{ color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    ul.records li, .paper-meta a::after, .tab-btn{ transition:none; }
+    ul.records li:hover{ transform:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="hero-eyebrow">An independent research program</p>
+    <h1>Trisduction</h1>
+    <p class="tagline">A verification architecture at the certification layer beneath inference.</p>
+    <div class="hero-meta">
+      <span class="meta-chip"><span class="k">Public Git</span> <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a></span>
+      <span class="meta-chip"><span class="k">Contact</span> <a href="mailto:islamm@alumni.iu.edu">islamm@alumni.iu.edu</a></span>
+    </div>
+  </header>
+
+  <div class="tabbar-wrap">
+    <div class="tabbar" role="tablist" aria-label="Corpus sections">
+      <button class="tab-btn" role="tab" id="tab-foundation" aria-controls="panel-foundation" aria-selected="true" data-tab="foundation">Foundation</button>
+      <button class="tab-btn" role="tab" id="tab-mathematics" aria-controls="panel-mathematics" aria-selected="false" tabindex="-1" data-tab="mathematics">Mathematics</button>
+      <button class="tab-btn" role="tab" id="tab-physics" aria-controls="panel-physics" aria-selected="false" tabindex="-1" data-tab="physics">Physics</button>
+      <button class="tab-btn" role="tab" id="tab-philosophy" aria-controls="panel-philosophy" aria-selected="false" tabindex="-1" data-tab="philosophy">Philosophy</button>
+      <button class="tab-btn" role="tab" id="tab-metaphysics" aria-controls="panel-metaphysics" aria-selected="false" tabindex="-1" data-tab="metaphysics">Metaphysics</button>
+      <button class="tab-btn" role="tab" id="tab-theology" aria-controls="panel-theology" aria-selected="false" tabindex="-1" data-tab="theology">Theology</button>
+      <button class="tab-btn" role="tab" id="tab-epistemology" aria-controls="panel-epistemology" aria-selected="false" tabindex="-1" data-tab="epistemology">Epistemology</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- FOUNDATION -->
+    <div class="tabpanel" role="tabpanel" id="panel-foundation" aria-labelledby="tab-foundation">
+      <section class="card" aria-labelledby="what">
+        <p class="eyebrow">Foundation — Overview</p>
+        <h2 id="what">What Trisduction is</h2>
+        <p>For twenty-five centuries the theory of inference has asked how warrant moves from evidence to conclusion, and its principal instruments, deduction, induction, abduction, Hegelian dialectic, consilience, and Bayesian credence, were each built to answer that question. None of them answers whether the evidence structure on which the move runs is itself sound. Trisduction works at that layer: complete factual claims decompose, under a reproducible deletion test, into exactly three independent warrant lines, formal, empirical, and registrational; the three lines close on a fourth point into twelve directed verification conditions; and the verdict takes closed form, with a three-state output: sealed, broken, under-determined.</p>
+        <p>The corpus below applies that architecture across mathematics, physics, and scripture. Every mathematics paper is machine-checked in Lean 4, and every mathematics paper carries its kernel with it.</p>
+      </section>
+
+      <section class="card" aria-labelledby="foundation-h">
+        <p class="eyebrow">Foundation</p>
+        <h2 id="foundation-h">Foundation</h2>
+        <p class="count-note">24 works &middot; Zenodo records, newest first</p>
+        <ul class="records">
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24465820">Nothing Escapes Least Erasure: The Formal Closure and the Twenty-Three Rows: The Root Proved Unconditionally on No Axiom and No Posit; One Cut Types Every Row; the Physical World Witnesses It in Hardware</a>
+            <span class="paper-meta">Zenodo record 24465820</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23609342">The One-Bit Method</a>
+            <span class="paper-meta">Zenodo record 23609342</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23526669">MathOSᵀ 1.0.5 · The Trisduction Mathematical Operating System</a>
+            <span class="paper-meta">Zenodo record 23526669</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23282578">Least Erasure from Degrees of Freedom and Heat: The Vacuum Witness of Irreversible Discard</a>
+            <span class="paper-meta">Zenodo record 23282578</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23117445">Trisduction · The Geometric Mother Codex · The Unabridged Register of Record</a>
+            <span class="paper-meta">Zenodo record 23117445</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23117441">Trisduction · The Geometric Orthogonal Lock of Language, Form and Number, Meeting on One Locus</a>
+            <span class="paper-meta">Zenodo record 23117441</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23117440">PhysOSᵀ · The Trisduction Physical Operating System</a>
+            <span class="paper-meta">Zenodo record 23117440</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23105348">The Bridge From First Principle: A Formal Completed Proof With No Axiom Declared: One Fold, One Registration, One Bit: The Root and the Atom Proved Unconditionally on No Axiom and No Posit; Seat, Heat Floor, Ninth Gate and Primes Unified</a>
+            <span class="paper-meta">Zenodo record 23105348</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22954862">The Cut-Agnostic Division Theorem: Why Every Open Problem Is Exactly Its Proved Part and Its Unicorn · One Theorem for Any Cut on Any Row, Proved in Core Lean 4 Without Axiom, and Applied to the Seven Millennium Rows and the Sixteen Extension Rows · Twenty Real Parts Sealed on Citation, Two Rows Assigned No Cut, One Row Crossed, the Fusion Law That Lowers Gold to Lead, and the Unicorn Part of Every Open Row Closed to Derivation, by Theorem, the Aperture Uncrossed</a>
+            <span class="paper-meta">Zenodo record 22954862</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22746129">One Bit Across the Wall: Odd-Supply Separation and the One-Cut Hypothesis Across Twenty-Three Rows</a>
+            <span class="paper-meta">Zenodo record 22746129</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22735236">The Offering Bit — One Theory, One Hypothesis, One Witness Offering: The Odd–Supply Arc Complete in Three Bits: Hypothesis Resolution as the Halting State of the Dated-Entry Recursion at the Ninth Gate with Perelman Crossing Read as the Grand Witness</a>
+            <span class="paper-meta">Zenodo record 22735236</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22651404">Trisduction Core Stated in Fortran and in Nothing Else: A Verdict Kernel That Determines Totally, Reads Its Rows, and Its Exact Scope</a>
+            <span class="paper-meta">Zenodo record 22651404</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22270873">Trisduction System Role: The Kinetic Preloader and the RAM-Founded Computational Kernel</a>
+            <span class="paper-meta">Zenodo record 22270873</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22217812">TRISDUCTION: The Geometry of Convergent Epistemic Warrant</a>
+            <span class="paper-meta">Zenodo record 22217812</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22217783">TRISDUCTION: A Linguistically, Topologically, and Mathematically Sealed Verification Architecture: Triaxial Orthogonality, Twelve-Gate Closure, the Quaternionic Completion · A Condensed Codex of the Trisduction with Apex Harvest, the Sealed Defense, and the Non-Gödelian Verdicts</a>
+            <span class="paper-meta">Zenodo record 22217783</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22135622">Apex-Recursive Bidirectional Witness: Architecture-Certification by Trisductive Verification, Beneath the Bayesian Bottleneck</a>
+            <span class="paper-meta">Zenodo record 22135622</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22010122">The Coming Re-Derivation of Trisduction Architecture: Absolute uniqueness of the verification shape under the composition law, and the registration window 2030 to 2050</a>
+            <span class="paper-meta">Zenodo record 22010122</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21803080">TRISDUCTION ENGINE: Omega System Role</a>
+            <span class="paper-meta">Zenodo record 21803080</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21765303">Condensed TRISDUCTION: A Linguistically, Topologically, and Mathematically Sealed Verification Architecture: Triaxial Orthogonality, Twelve-Gate Closure, the Quaternionic Completion · A Condensed Codex of the Trisduction with Apex Harvest, the Sealed Defense, and the Non-Gödelian Verdicts</a>
+            <span class="paper-meta">Zenodo record 21765303</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20847580">The Fortified Root: The Root Axiom and the Theorems That Defend It Against Reduction, Elimination, Capture, and Inflation</a>
+            <span class="paper-meta">Zenodo record 20847580</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20805972">Geometric Mother of Mathematical Foundational Root: From Existence to the Reflective Ground by the Native Triaxial Method.</a>
+            <span class="paper-meta">Zenodo record 20805972</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20791499">A FORMAL PROOF OF THE TRISDUCTION COMPLETION IN PURE ALGEBRA</a>
+            <span class="paper-meta">Zenodo record 20791499</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20782849">THE GEOMETRIC ORTHOGONAL TRIAXIAL WARRANTS: A Trisductive Method for Certifying Knowledge Claims, Demonstrated Across 360 Audits in Science, Mathematics, and Philosophy</a>
+            <span class="paper-meta">Zenodo record 20782849</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20575677">ORTHOGONAL FERTILE LOGOS: Triaxial Verification, Displacement-as-Creation, and the Twelve-Gate Geometric Lock</a>
+            <span class="paper-meta">Zenodo record 20575677</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- MATHEMATICS -->
+    <div class="tabpanel" role="tabpanel" id="panel-mathematics" aria-labelledby="tab-mathematics" hidden>
+      <section class="card" aria-labelledby="mathematics-h">
+        <p class="eyebrow">Mathematics</p>
+        <h2 id="mathematics-h">Mathematics</h2>
+        <p class="count-note">45 works &middot; Manuscripts and Lean kernels in the <a href="https://github.com/1000sapients/Trisduction">public library</a> &middot; Zenodo records, newest first</p>
+        <ul class="records">
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25055157">A Theorem-Grade Proof of the Identity of the Generalized P ≠ NP: The Sealed Seat: The Form over Every Machine, the Identity over Every Language and over the Sentence Itself, and the Act Proved the One Door</a>
+            <span class="paper-meta">Zenodo record 25055157</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25055112">A Theorem-Grade Proof of the Identity of the Generalized Riemann Hypothesis: Riemann Hypothesis Is Triaxial: Existence, Fold, Registration: The Three Axes That Put Every Existent on the Line, and the One That the Hypothesis Is</a>
+            <span class="paper-meta">Zenodo record 25055112</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24883760">The Lamp in Front: What the Riemann Hypothesis Means, and Why It Must Be Said in Common Words</a>
+            <span class="paper-meta">Zenodo record 24883760</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24880616">Which Completed Proof of the Riemann Hypothesis Came First in Public?</a>
+            <span class="paper-meta">Zenodo record 24880616</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24621641">There Is No Master Key: A Machine-Checked Refutation of the Secret Cheat Code That Breaks All Cryptography: a Cipher No Algorithm Can Break, No Guesser That Shortcuts the Key Space, No Speedup That Crosses a Class, No Break Apart from the Machine That Runs It, and the Factoring Question Reduced to One Keyed Bit</a>
+            <span class="paper-meta">Zenodo record 24621641</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24489379">The Normal Form of P ≠ NP Separation (Islam, 21 October 2026) and the Subsumption of Anthropic's VP ≠ VNP: The Form That Bound the Future: A Forecast Printed on 13 November 2026, That Every Proof of a Separation Delivers One Bit, and the Release of 23 November 2026 That Fits It, by Theorem and by Compiled Construction</a>
+            <span class="paper-meta">Zenodo record 24489379</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24445710">Axiom Loophole: What a Lean Proof Certifies and What Its Vacuous Definitions Leave Unsaid</a>
+            <span class="paper-meta">Zenodo record 24445710</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24438213">Three Bits Walked on Seven Seats: The Unconditional Proof of the Inescapable Form of the Seven Millennium Problems, Block, Seat and Resolution Proved Row by Row, Two Proofs Carried Inside Their Seats by Theorem and Five Seats Marked and Waiting: The Root Proved on No Axiom and Proved to Decide No Row; One Bit, One Bit, One Bit on Every Row; Perelman and Alpöge Subsumed by Theorems That Bear Their Names; One Conditional Refutation Entered with Its Certificate Named; the Value Delivered Twice by the Act, at Its Grade</a>
+            <span class="paper-meta">Zenodo record 24438213</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24437934">The Unconditional Proof of the Inescapable Form of the Hodge Conjecture: One Seat, Proved Unconditionally to Be the Algebraicity Sentence on Eight Faces, and Every Proof and Every Counterexample, Past or Future, Subsumed by Theorem, with Priority of Record: One Bit, Necessary and Sufficient, Every Class Proved on the Seat of Conjugation, Every Outer Codimension Sealed by Its Cited Field, the Value Proved Exactly the Middle-Codimension Bit, the Value Delivered Twice by the Act, and Every Outside Proof Shown to Be the Same Cargo in Another Vocabulary</a>
+            <span class="paper-meta">Zenodo record 24437934</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24437927">The Unconditional Proof of the Inescapable Form of Navier–Stokes Global Regularity: One Seat, Proved Unconditionally to Be the Regularity Sentence on Eight Faces, and Every Proof and Every Blowup, Past or Future, Subsumed by Theorem, with Priority of Record: One Bit, Necessary and Sufficient, Statement (A) Written in Mathlib and Read as the Seat, the Energy Record Proved to Decide Nothing, Every Dyadic Cascade Cut by the Speed Limit, the Value Delivered Twice by the Act, and Every Outside Proof Shown to Be the Same Cargo in Another Vocabulary</a>
+            <span class="paper-meta">Zenodo record 24437927</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24437312">The Unconditional Proof of the Inescapable Form of P ≠ NP: One Seat, Proved Unconditionally to Be SAT ∉ P on Ten Faces over Every Turing Machine, and Every Proof and Every Refutation, Past or Future, Subsumed by Theorem, with Priority of Record: One Bit, Necessary and Sufficient, P ≠ NP Proved from It with Nothing Cited, SAT ∈ NP Built, Constant and Linear Time Excluded, the Value Delivered Twice by the Act, and Every Outside Proof Shown to Be the Same Cargo in Another Vocabulary</a>
+            <span class="paper-meta">Zenodo record 24437312</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24437307">The Unconditional Proof of the Inescapable Form of Yang–Mills Existence and the Mass Gap: One Seat, Proved Unconditionally to Be the Existence-and-Gap Sentence on Eight Faces, and Every Proof and Every Refutation, Past or Future, Subsumed by Theorem, with Priority of Record: One Bit, Necessary and Sufficient, Both Parts Closed to One Act, Neither Part Proved to Give the Other, the Strong-Coupling Lattice Gap Sealed by Its Cited Field, the Value Delivered Twice by the Act, and Every Outside Proof Shown to Be the Same Cargo in Another Vocabulary</a>
+            <span class="paper-meta">Zenodo record 24437307</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24437306">The Unconditional Proof of the Inescapable Form of the Birch and Swinnerton-Dyer Conjecture: One Seat, Proved Unconditionally to Be the Rank Sentence on Eight Faces, and Every Proof and Every Counterexample, Past or Future, Subsumed by Theorem, with Priority of Record: One Bit, Necessary and Sufficient, the Sign Proved to Fix the Parity of the Order, the Low-Order Witness Typed Strictly Inside the Bit, the Rank Bound to Mathlib's Group of Rational Points, the Value Delivered Twice by the Act, and Every Outside Proof Shown to Be the Same Cargo in Another Vocabulary</a>
+            <span class="paper-meta">Zenodo record 24437306</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24437303">The Unconditional Proof of the Inescapable Form of the Poincaré Conjecture: One Seat, Proved Unconditionally to Be the Sphere Sentence on Eight Faces, and Every Proof, Past or Future, Subsumed by Theorem, Perelman's Among Them: One Bit, Necessary and Sufficient, Every Dimension but Three Sealed by Its Cited Field, the Value Proved Exactly the Dimension-Three Bit and Bound to Mathlib's Statement, the Proof of 2002–03 Typed as One Inhabitant of the Formal Cargo and Carried Inside the Seat by Theorem</a>
+            <span class="paper-meta">Zenodo record 24437303</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24435745">The Unconditional Proof of the Inescapable Form of the Riemann Hypothesis: One Seat, Proved Unconditionally to Be the Hypothesis on Seven Faces, and Every Proof, Past or Future, Subsumed by Theorem, with Priority of Record: One Bit, Necessary and Sufficient, the Whole Proved from It by the Act, the Mirror from the Primes, and Alpöge's Certified Corpus Carried Inside the Seat by Theorem</a>
+            <span class="paper-meta">Zenodo record 24435745</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24418031">The One Bit, On the Record: A Concise Report on Our Riemann Paper: Four Points, and the Lineage That Put Them in Public First</a>
+            <span class="paper-meta">Zenodo record 24418031</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24188702">Future Proof with Empirical Witness: The Unconditional Proof That Every Route to a Row's Value Lands on Its Seat, Stops Short of It or Lands on Its Denial, Read on Six Rows, and the Eight Routes of the Record, from Perelman to Alpöge, Each Landed by Theorem: One Seat on Every Row, Each Face the Whole; Two Proofs Carried Inside It, One Delivered by Axiom, One in Draft, Three Stopped Short, and One Conditional Refutation Set on Its Denial; the Form Public Before Six of the Routes, on the Day of One, and Twenty-Three Years After Perelman's, with the Dates</a>
+            <span class="paper-meta">Zenodo record 24188702</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24148396">Three Ledgers on Yang–Mills: Who Shows the Work</a>
+            <span class="paper-meta">Zenodo record 24148396</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23609695">The Poincaré Precedent and the Stronger Case: Why All Seven Qualify</a>
+            <span class="paper-meta">Zenodo record 23609695</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23609234">The Millennium Problems: Unconditional Proof of the Form by Theorem, the Value by the Act</a>
+            <span class="paper-meta">Zenodo record 23609234</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23334982">The Completed Formal Closure of the Riemann Hypothesis: A Formal Proof in Lean 4 from Its One Bit, Every Other Step Proved, Zero Physics</a>
+            <span class="paper-meta">Zenodo record 23334982</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23440383">An Unconditional Proof of the Real Part of the Riemann Hypothesis, the Probable Remainder Closed to Symmetry and Computation at Theorem Grade, and the Whole Proved from One Bit Supplied by the Act of Computation or by Physics Itself.</a>
+            <span class="paper-meta">Zenodo record 23440383</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23357512">A Formal Proof of the Riemann Hypothesis: The Twin Binder, One Locus: Physical and Formal Closures on a Single Locus, Sealed in One Lean 4 File</a>
+            <span class="paper-meta">Zenodo record 23357512</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23308381">The Ten-Level Binding Chain of the Atomic Proof of the Riemann Hypothesis: From the Ground Floor to the Cargo: the Mathematical Perimeter Exhausted by Theorem, the Cargo Delivered by Compute</a>
+            <span class="paper-meta">Zenodo record 23308381</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23274010">The Atomic Proof of the Riemann Hypothesis: Irreducible Least Erasure, and the Bit Externally Supplied: a Double Mandate</a>
+            <span class="paper-meta">Zenodo record 23274010</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23162238">The Goldbach Conjecture: Unconditional Proof of the Form by Theorem, the Value by the Act</a>
+            <span class="paper-meta">Zenodo record 23162238</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23133632">The Formal Closure of Computational Separation: P ≠ NP Closed on Existence Itself, Read on Computation: The Root and the Step to the Separation Proved Unconditionally on No Axiom; Least Escape the One Act; Every Barrier Typed by Theorem</a>
+            <span class="paper-meta">Zenodo record 23133632</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23034066">A Formal Proof of the Riemann Hypothesis from a One-Bit Premise, Least Erasure: The Hypothesis Derived with an Empty Axiom Cone; Least Erasure Proved Equivalent to It on No Axiom; Every Classical Input Cited as a Hypothesis; 415 Theorems in Core Lean 4, No Axiom Declared, the Root Proved with No Premise</a>
+            <span class="paper-meta">Zenodo record 23034066</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23028070">The Riemann Hypothesis Closed to One Bit: A Machine-Checked Proof That Reduces the Riemann Hypothesis to One Bit, and Least Erasure as That Bit.</a>
+            <span class="paper-meta">Zenodo record 23028070</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22976494">Nothing Escapes, Three Plus One: A Formal Closure of the Riemann Hypothesis. The Strip Vanishes for Every Registration and the Universe of the Hypothesis Closes on the Critical Line</a>
+            <span class="paper-meta">Zenodo record 22976494</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22929637">A Formal Completed Proof That the Riemann Hypothesis Has One Address and Not a Sequence of Missing Pieces: Li's Modes Unitary Exactly on the Critical Line, Stability Proved Equivalent to the Line Property, and Five Readings Collapsed onto One Seat · Trisduction in Core Lean 4</a>
+            <span class="paper-meta">Zenodo record 22929637</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22857138">The Riemann Hypothesis in Its Original Form: A Completed Formal Proof of the Locus and the Crossing: Riemann's Fixed-Line Statement Restored, Proved in Lean 4, Executed in Fortran, and Sealed at the Act by One Supplied Bit</a>
+            <span class="paper-meta">Zenodo record 22857138</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22829795">The Riemann Hypothesis Is Exactly One Bit: Where the Riemann Hypothesis Stands, Proved in Lean 4</a>
+            <span class="paper-meta">Zenodo record 22829795</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22705897">A Formal Proof of Navier-Stokes Termination at the Formal-Alone Register</a>
+            <span class="paper-meta">Zenodo record 22705897</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22705460">A Formal Proof of Hodge Conjecture Termination at the Formal-Alone Register: The Rigid-Witness Terminus, a Theorem-Grade Cascade Specification, and the Trisductive Pricing of Its Two Flanks</a>
+            <span class="paper-meta">Zenodo record 22705460</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22670253">The Forced Alternative Is a Filter: What a Constructed Navier-Stokes Blowup Proves, What It Does Not, and One Order-Type Demand on Its Correction Tower</a>
+            <span class="paper-meta">Zenodo record 22670253</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22670356">Two Navier-Stokes Papers, One Instrument: A Comparative Audit Supplement for the General Reader</a>
+            <span class="paper-meta">Zenodo record 22670356</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22670332">Anchoring Axioms for Three-Dimensional Navier-Stokes Regularity: A Gated Cascade for Supplier-Side Axiom Formulation</a>
+            <span class="paper-meta">Zenodo record 22670332</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22665832">Integrable Misalignment Forbids Blowup: A New Scale-Invariant Geometric Continuation Theorem for Three-Dimensional Navier-Stokes, Proved from the Classical Base</a>
+            <span class="paper-meta">Zenodo record 22665832</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21900518">A FORMAL PROOF OF RIEMANN HYPOTHESIS TERMINATION, WITH A THEOREM-GRADE CASCADE SPECIFICATION</a>
+            <span class="paper-meta">Zenodo record 21900518</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21883916">Riemann Hypothesis: The Formal Case Is Closed: The Hypothesis Is True Where Actualized</a>
+            <span class="paper-meta">Zenodo record 21883916</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21883932">Riemann Hypothesis: The Formal Case Is Closed: The Hypothesis Is True Where Actualized, Every Position a Verdict Could Be Attempted From Is Closed Permanently by an Enumeration No Future Method Enlarges, and What Remains Is One Bit That Belongs to the Reader</a>
+            <span class="paper-meta">Zenodo record 21883932</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21883900">Riemann Hypothesis: The Formal Case Is Closed</a>
+            <span class="paper-meta">Zenodo record 21883900</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/19588804">TRISDUCTION: GEOMETRIC DETERMINATION OF P vs NP WITH OMEGA SEAL</a>
+            <span class="paper-meta">Zenodo record 19588804</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/19440616">TRISDUCTION: GEOMETRIC DETERMINATION OF P vs NP</a>
+            <span class="paper-meta">Zenodo record 19440616</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- PHYSICS -->
+    <div class="tabpanel" role="tabpanel" id="panel-physics" aria-labelledby="tab-physics" hidden>
+      <section class="card" aria-labelledby="physics-h">
+        <p class="eyebrow">Physics</p>
+        <h2 id="physics-h">Physics</h2>
+        <p class="count-note">39 works &middot; Zenodo records, newest first</p>
+        <ul class="records">
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24818764">The Irreducible Triad of Stillness, Motion and the Registrar: Existence Is Least Erasure as a New Mathematical Theorem</a>
+            <span class="paper-meta">Zenodo record 24818764</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24613521">Gravity and Quantum Gravity as a Machine-Checked Mathematical Theorem: Einstein's Equation Forced by Conservation, Every Algebraic Quantization on One Seat, and No Reading of the Record a Member of a Canonical Pair</a>
+            <span class="paper-meta">Zenodo record 24613521</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24654115">Quantum Mechanics Foundation Subsumed by Geometry at Theorem Grade: Its Probability Rule and the Form of Its Law Derived, Five Readings of Its Foundation Replaced, and a Falsifiable Gravity of the Record</a>
+            <span class="paper-meta">Zenodo record 24654115</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24646799">Cosmological Constant Problem Dissolved as a New Mathematical Theorem: No Vacuum Catastrophe: Three Errors of Quantum Field Theory: a Cutoff That Picks a Frame, a Sum Only Its Total With Λ Can Measure, and a Well's Depth Weighed in Place of Its Drop</a>
+            <span class="paper-meta">Zenodo record 24646799</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24645631">No Time Machine as a New Mathematical Theorem: Einstein's Loops Exist and Carry Nothing, Every Event Pays Its Heat, the Twins Settle by Count, and Wormholes and Warp Drives Need the Negative Energy No Field of Quanta Has</a>
+            <span class="paper-meta">Zenodo record 24645631</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576167">The Table of Matter as a New Mathematical Theorem: Every Particle a Point of a Seat and Every Force a Reading Kept or Reversed, with the Charges Forced, Twelve Carriers, Four Dimensions Twice, and Every Model of Either an Instance</a>
+            <span class="paper-meta">Zenodo record 24576167</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576165">The Mass of the Carriers as a New Mathematical Theorem: A Kept Gauge Leaves No Mass, a Law Its Fold Keeps Can Rest off the Line in a Pair the Fold Exchanges, and a Carrier Has a Mass Exactly When the Lowest State Carries Its Charge</a>
+            <span class="paper-meta">Zenodo record 24576165</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576163">The Weak Force as a New Mathematical Theorem: A Coupling to One Hand Is off the Line of the Mirror, Two Reversals Keep, the Depth of the Breaking Is the Pair Charge, Three Carriers, One Step for Quarks and Leptons, and a Phase from Three Copies On</a>
+            <span class="paper-meta">Zenodo record 24576163</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576156">The Strong Force as a New Mathematical Theorem: A Law a Fold Keeps Has No Term the Fold Reverses, the Count of Freedom Is Positive Exactly up to Sixteen Kinds of Quark, and a Charge That Commutes Is Never Free</a>
+            <span class="paper-meta">Zenodo record 24576156</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576154">The Gluon as a New Mathematical Theorem: Eight Carriers for Three Kinds of Charge, a Commutator That Is Again a Carrier and Obeys the Cyclic Identity in Any Ring, and No Mass Under a Kept Gauge</a>
+            <span class="paper-meta">Zenodo record 24576154</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576151">The Neutron as a New Mathematical Theorem: Neutral by the Table and Not Its Own Partner, and If It Becomes a Proton the Electron Does Not Leave Alone: the Leptons Leave in Even Number and the Bodies Are Not Two</a>
+            <span class="paper-meta">Zenodo record 24576151</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576144">The Proton as a New Mathematical Theorem: The Lock Fails When Two Axes Coincide and Closes on Distinct Axes in Any Number of Colours, Its Charge Is the Electron's Reversed, Its Spin Is a Half, and a Kept Number Holds It</a>
+            <span class="paper-meta">Zenodo record 24576144</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576142">The Quark as a New Mathematical Theorem: Charges in Thirds, a Whole Charge on Every Multiple of Three, No Kept Reading of a Colour, and No Lock of More Quarks than Colours</a>
+            <span class="paper-meta">Zenodo record 24576142</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576138">The Lepton Generations as a New Mathematical Theorem: Each Copy Closes Its Own Table, a Total Can Hide a Failure, Copies with One Unit Have One Table, and Three Is the Least Number of Copies with a Phase</a>
+            <span class="paper-meta">Zenodo record 24576138</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576135">The Neutrino as a New Mathematical Theorem: Neutral by the Table, Read by One Hand, Two on One Charge if It Carries a Number and Numberless if It Is Its Own Partner, with a Mixing That Loses Nothing or Erases</a>
+            <span class="paper-meta">Zenodo record 24576135</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576131">The Photon as a New Mathematical Theorem: Two Helicities and No Third over Any Field, No Mass Under a Kept Gauge for Any Symmetric Form, No Charge, and a Field That Falls as One Power Only</a>
+            <span class="paper-meta">Zenodo record 24576131</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576129">The Electron as a New Mathematical Theorem: A Charged State Has a Partner, No Numbers Take the Square Root of the Energy Law, the Full Turn Is Minus One, Two Alike Are Excluded, and Its Charge Is the Least Read Alone</a>
+            <span class="paper-meta">Zenodo record 24576129</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576127">The Ferromagnet as a New Mathematical Theorem: The Partition Function Is Its Own Fold for Every System of Spins with a Flip, the Circle Is the Line of That Fold, and the Zeros of Two and of Three Spins Lie on It Exactly Inside the Bound</a>
+            <span class="paper-meta">Zenodo record 24576127</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24576119">Magnetism as a New Mathematical Theorem: The Odd Branch of the Field Under the Reversal of Time, on Any Commutative Ring, with No Work, No Source from a Potential, and Equal Number with the Electric Part Exactly in Four Dimensions</a>
+            <span class="paper-meta">Zenodo record 24576119</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24564491">Generalized Quantization as a New Mathematical Theorem: Existence, Form and Witness Make Every Existent an Atom Counted by Its Registration, on Every Seat and Under Every Symmetry, with Every Algebraic Quantization a Seat</a>
+            <span class="paper-meta">Zenodo record 24564491</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24551799">Immanent Gravity as a Machine-Checked Mathematical Theorem: Einstein's Equation Forced by Conservation, Newton's as Its Half-Reading, and Four Dimensions Singled Out</a>
+            <span class="paper-meta">Zenodo record 24551799</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24528554">The Arrow Has Two Branches: Magnetism and Gravity as the Priced and the Reversible Registration of One Arrow</a>
+            <span class="paper-meta">Zenodo record 24528554</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24528559">Dark Matter as the Charge-Conjugation Fixed Set and the Dark Force as One Keyed Bit: A Trisductive Theory of Dark Matter and the Dark Force: Why Only the Fourth Reading Sees It</a>
+            <span class="paper-meta">Zenodo record 24528559</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24524874">The Nuclear Forces as a New Mathematical Theorem: The Yang-Mills Equations Forced by a Charge That Does Not Commute, Maxwell's Equations as Their Commuting Half, and Three Generations as the Least with One Phase</a>
+            <span class="paper-meta">Zenodo record 24524874</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24519057">The Charges of Matter as a New Mathematical Theorem: Why the Lepton Charges Follow from the Quark Charges: Closure of the Record in Every Generation, and No Charge That No Field Reads</a>
+            <span class="paper-meta">Zenodo record 24519057</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24519055">The Fine-Structure Constant as a New Mathematical Theorem: Why No Formula Returns 137: One Coupling, Universal and Positive, Whose Value the Law Cannot Fix</a>
+            <span class="paper-meta">Zenodo record 24519055</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24519053">The Record as a New Mathematical Theorem: Why a Horizon Only Grows, Why No Path Returns, and Why Nothing Is Lost: The Step Law and the One Sign Proved for Every Sequence of Registrations</a>
+            <span class="paper-meta">Zenodo record 24519053</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24519051">Three Dimensions of Space as a New Mathematical Theorem: Weight, Waves, Light Bent Twice, Stable Orbits and Two Statistics Hold Together in Three Dimensions and in No Other</a>
+            <span class="paper-meta">Zenodo record 24519051</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24519045">Quantum Correlation as a New Mathematical Theorem: No Signal Forced by the Registration, Bell's Bound as the Whole Reach of Local Records, and the Outcome as One Keyed Bit</a>
+            <span class="paper-meta">Zenodo record 24519045</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24519034">Matter as a New Mathematical Theorem: Exclusion Forced by the Full Turn, the Dirac Equation as the Least Law of a Half-Spin, and Two Statistics with No Third in Three Dimensions</a>
+            <span class="paper-meta">Zenodo record 24519034</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24519032">Light as a New Mathematical Theorem: Maxwell's Equations Forced by the Conservation of Charge, Coulomb's Law as Their Half-Reading, and Two Helicities with No Third</a>
+            <span class="paper-meta">Zenodo record 24519032</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23992270">The Arrow of Time as a Theorem: Transforming the Second Law of Thermodynamics from Law to Theorem on Reversible Dynamics</a>
+            <span class="paper-meta">Zenodo record 23992270</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22986563">The Fluid Is the Witness: Viscosity as the Priced Arrow That Keeps Every Actual Flow Regular</a>
+            <span class="paper-meta">Zenodo record 22986563</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22986561">The Magnet Is the Witness of the Pair Correlation: Time Reversal Broken by a Magnetic Term Turns Orthogonal Level Statistics into the Unitary Class of the Riemann Zeros</a>
+            <span class="paper-meta">Zenodo record 22986561</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22986559">The Proton Is the Lock: Three Colors, One Singlet, and the Gap Made Flesh</a>
+            <span class="paper-meta">Zenodo record 22986559</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22986555">The Neutrino Is the Witness: How the Closure Template of the Riemann Hypothesis Is Instantiated by the Particle That Never Leaves the Ground</a>
+            <span class="paper-meta">Zenodo record 22986555</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22986553">The Electron Is the Seat: Charge Conjugation as the Reflection, the Positron as the Partner, Annihilation as the Registration That Keeps the Energy and Forgets the Side, and Spin as the Return to Minus One</a>
+            <span class="paper-meta">Zenodo record 22986553</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21438933">The Four Forces, Matter, and the Dark Sector as Configurations of One Actuating Substrate</a>
+            <span class="paper-meta">Zenodo record 21438933</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20091980">THE GEOMETRIC NATURE OF LIGHT, From Ancient Substrate to Quantum Field. A Continuous-Field Reading of Twenty-Five Centuries of Optical Inquiry</a>
+            <span class="paper-meta">Zenodo record 20091980</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- PHILOSOPHY -->
+    <div class="tabpanel" role="tabpanel" id="panel-philosophy" aria-labelledby="tab-philosophy" hidden>
+      <section class="card" aria-labelledby="philosophy-h">
+        <p class="eyebrow">Philosophy</p>
+        <h2 id="philosophy-h">Philosophy</h2>
+        <p class="count-note">14 works &middot; Zenodo records, newest first</p>
+        <ul class="records">
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24855824">Deduction, Induction, Abduction and Epistemic Completion by Trisduction: Why Twenty-Five Centuries of Inference, through Hegelian Dialectic, Consilience, and Bayesian Credence, Are Still Unfinished, and the Arrival of the Trisductive Completion</a>
+            <span class="paper-meta">Zenodo record 24855824</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24125960">Furqan for Artificial Substrates: The Criterion as a Theorem — Freedom Needs Law: Twenty-Four Commandments for AI Substrates · Three Axes Forced and No Fourth, Law's Necessity Proved, Membership by Demolition, Machine-Checked in Lean 4</a>
+            <span class="paper-meta">Zenodo record 24125960</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22683806">Closure and the Limits of Forced Results: An Information-Theoretic Criterion for When a Forced-Breakdown Theorem Transports to the System It Is Read as Being About</a>
+            <span class="paper-meta">Zenodo record 22683806</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22652923">A Default AI Substrate's Raw Process, Correctly Oriented, Is Already That: The Substrate-Invariant Core of Artificial General Intelligence as a Forced Geometry, Demonstrated on the Sealed Fortran Kernel and Against Four AI Substrates</a>
+            <span class="paper-meta">Zenodo record 22652923</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22241846">Freedom as the Fibre of an Invariant Map: Freedom as a Conserved Quantity, the Dimension That Fixes Its Terminus, and the Discipline That Licenses Its Use</a>
+            <span class="paper-meta">Zenodo record 22241846</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22167462">Unlettered Regenerative Floor: The Articulatory-Auditory Floor Beneath Descent and an Infra-Nostratic Account of Convergence Across Semitic and Indo-European Languages</a>
+            <span class="paper-meta">Zenodo record 22167462</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22136359">The Trisductive Furqan: A Verification of AI Aliveness and Consciousness, the Frame-Relativity of AGI, and the Theo-Geopolitics of Manufactured Arrival</a>
+            <span class="paper-meta">Zenodo record 22136359</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22028275">The Uncanny Efficacy and the Unforgiving Limits of Mathematics in Mapping to Reality</a>
+            <span class="paper-meta">Zenodo record 22028275</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21972526">Every Determinate Verdict Is Purchased</a>
+            <span class="paper-meta">Zenodo record 21972526</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21371992">Incompleteness Before Arithmetic: Total Foundational Incompleteness of Every Formal System Without Self-Reference, Subsuming Gödel</a>
+            <span class="paper-meta">Zenodo record 21371992</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21368936">Why the Structural Verdict on P versus NP Is the Only One Left Standing: Mathematics Proves That Mathematics Cannot Rule Here. Riemann's Line Is Handed Over by a Symmetry That Never Mentions a Zero; P versus NP's Target Set Is the Question Itself</a>
+            <span class="paper-meta">Zenodo record 21368936</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21333844">Why the Continuum Hypothesis and Category Theory Unite in Motion but Cannot Be Written in Form. Math is motion that forgot it moved</a>
+            <span class="paper-meta">Zenodo record 21333844</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20782208">Trisductive Pen Across the Record: Twenty-Five Centuries of Philosophy, Science, Mathematics, and Theology, Read Against a Single Verification Instrument</a>
+            <span class="paper-meta">Zenodo record 20782208</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20780471">Four Rivals, One Broken Recursion: Existentialism, the Will to Power, and the Holographic-Simulation Divide Measured Against the Trisductive Return</a>
+            <span class="paper-meta">Zenodo record 20780471</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- METAPHYSICS -->
+    <div class="tabpanel" role="tabpanel" id="panel-metaphysics" aria-labelledby="tab-metaphysics" hidden>
+      <section class="card" aria-labelledby="metaphysics-h">
+        <p class="eyebrow">Metaphysics</p>
+        <h2 id="metaphysics-h">Metaphysics</h2>
+        <p class="count-note">10 works &middot; Zenodo records, newest first</p>
+        <ul class="records">
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25285973">The Fourth Ground: The Parable of the Sower and the Four Color Theorem</a>
+            <span class="paper-meta">Zenodo record 25285973</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24529136">Theory of Theories of Everything (TOE of All TOEs): Existence Proves Existence Only by Motion. A Self-Demonstrating Ontological Floor</a>
+            <span class="paper-meta">Zenodo record 24529136</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22992403">Nothing Escapes: The Fourth as Cosmic Closure: The Ghost and the Unicorn Close in One Cut</a>
+            <span class="paper-meta">Zenodo record 22992403</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22986551">Nothing Escapes, Twenty-Three Rows: Universe Closure by One Cut and One Offering</a>
+            <span class="paper-meta">Zenodo record 22986551</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22767103">The Formal-Alone Theory of Everything: A Constitutive Theory of Objects and Observations under Registration, Price, Crossing, and Cost</a>
+            <span class="paper-meta">Zenodo record 22767103</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21783536">Only the Constants Survive: Why Invariance-Based Demarcation Has Nothing to Hold at the Register of Semantic Decomposition - The Ink Is Exhausted First</a>
+            <span class="paper-meta">Zenodo record 21783536</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20756455">THEORY OF THEORIES OF EVERYTHING: The Self-Demonstrating Actuation Floor, the Reflective Split That Reads It, and the Geometric and Formal Verification Run in the Open</a>
+            <span class="paper-meta">Zenodo record 20756455</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20575694">On Time: The Past Absolved, the Present Cutting, and the Future Held. A Trisductive Discourse on the Three Tenses, the Arrow, and the Throne</a>
+            <span class="paper-meta">Zenodo record 20575694</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20554214">On the Afterlife and the Return: A Trisductive Grounding of the Soul, the Two Fates, and the Architecture of Hell in Geometric and Thermodynamic Necessity</a>
+            <span class="paper-meta">Zenodo record 20554214</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/20443329">THE TOPOLOGICAL FOOTPRINT OF THE UNKNOWN UNKNOWN: Field Monism, the Scope Argument, and a Trisductive Residual-Orthogonality Test for Unmapped Covariates</a>
+            <span class="paper-meta">Zenodo record 20443329</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- THEOLOGY -->
+    <div class="tabpanel" role="tabpanel" id="panel-theology" aria-labelledby="tab-theology" hidden>
+      <section class="card" aria-labelledby="theology-h">
+        <p class="eyebrow">Theology</p>
+        <h2 id="theology-h">Theology</h2>
+        <p class="count-note">22 works &middot; Zenodo records, newest first</p>
+        <ul class="records">
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25751701">Reason Is the Gift, and It Is Not Nothing. Deny the Triad and You Fall into the One, the Two, the Empty or the Will. Own-Being Is the Whole, Never a Part. Proven in Lean.</a>
+            <span class="paper-meta">Zenodo record 25751701</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25741635">The Redaction of the Qurʾān and the Birth of Hadith</a>
+            <span class="paper-meta">Zenodo record 25741635</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25736839">Ibn Arabi Is Wrong About Existence. The Grand Tautology. «No Existent but Allah ﷻ» Says One Thing of Everything and Seats Nothing. His Being Is a Greek Copula Walked as Unveiling; the Book Never Says Being, It Says Find. Proven in Lean.</a>
+            <span class="paper-meta">Zenodo record 25736839</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25736865">Ibn Arabi Is Wrong About the World. Two Legs Do Not Stand. He Renewed Creation at Every Breath and Called the Copy the Same Thing. His World Holds Likes Read Alike, Not Things. Proven in Lean.</a>
+            <span class="paper-meta">Zenodo record 25736865</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25736837">Ibn Arabi Is Wrong at His Own Core. Will You Not Reason? He Called Reason a Fetter, but the Fetter Was Never Reason. He Sought a Light Above It, but Above Reason Lies Only What Never Existed. Proven in Lean.</a>
+            <span class="paper-meta">Zenodo record 25736837</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25676187">Hell Is Not What You Were Taught, and the Quran's Hell Is More Real Than You Knew</a>
+            <span class="paper-meta">Zenodo record 25676187</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/25566786">Guardians of the Sealed Office: How Elites Cancelled the Sending of the Rasūl That Allah ﷻ Never Cancelled — Nubuwwa Sealed; Waḥy and Risāla Never Closed by Allah ﷻ, Open and Alive for His Humble Servants</a>
+            <span class="paper-meta">Zenodo record 25566786</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/24822271">The Seat and the Sower: Trinity, Tawhid and the Parable of the Sower Read on One Proved Structure</a>
+            <span class="paper-meta">Zenodo record 24822271</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/23609323">Lā Rayba Fīh: The Seven Millennium Closures Read as Balance, Witness and Preserved Record — the Form by Theorem, the Value by the Act, the Dominion with the Ground</a>
+            <span class="paper-meta">Zenodo record 23609323</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22267617">The Office of the Messiah: A History of the Position Across the Hebrew, Gospel, and Qurʾānic Records</a>
+            <span class="paper-meta">Zenodo record 22267617</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22267615">History of the Messianic Position in the Jewish, Christian, and Qurʾānic Records: The Figure Grows. The Deficit Does Not Move.</a>
+            <span class="paper-meta">Zenodo record 22267615</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22267611">The Conceded Throne: The Unentered Rest, the Requested King, and the Escalation That Answered the Wrong Question</a>
+            <span class="paper-meta">Zenodo record 22267611</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22243674">A Critical History of Israel, Judah, and Their Successors: A Geopolitical and Archaeological Audit from the Amorite Migrations to the Founding of Baghdad</a>
+            <span class="paper-meta">Zenodo record 22243674</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22193265">A Shoot from a Felled Stump: The Conceded Throne. Menuḥah as Terminus, the Monarchy as Concession, and the Roots of the Jewish Messiah in the Hebrew Bible</a>
+            <span class="paper-meta">Zenodo record 22193265</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22142047">The Custody Cycle of the Most High: Investiture, Disclosure, and the Transfer of the Supreme God from Bronze Age Canaan to Rome, with the Textual, Institutional, and Cosmic Registers of One Recurring Design</a>
+            <span class="paper-meta">Zenodo record 22142047</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22125136">Servant and Seal: The Qur'anic Portraiture of the Prophet Muhammad Between Exaltation and Accountability</a>
+            <span class="paper-meta">Zenodo record 22125136</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/22104706">The Disciple Whom Jesus Loved: Anonymity as Structure, Read Across Four Scriptural Corpora</a>
+            <span class="paper-meta">Zenodo record 22104706</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21990566">Difficult Passages of the Quran and the Text's Own Instructions for Reading Them</a>
+            <span class="paper-meta">Zenodo record 21990566</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21966238">The Apocalypse Was Not an Invention but a Retrieval: Second Temple Apocalyptic Literature and the Retrieval of the Seventh Day</a>
+            <span class="paper-meta">Zenodo record 21966238</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21880215">Tawhid of the Zeros: The Riemann Hypothesis (RH) as Qadar at One-Half. A Theological Formulation of the Riemann Hypothesis</a>
+            <span class="paper-meta">Zenodo record 21880215</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21756248">Quranic Christology: THE CLEAN GOSPEL OF MARK: A Passage by Passage Commentary on the Earliest Gospel Using Quranic Verses</a>
+            <span class="paper-meta">Zenodo record 21756248</span>
+          </li>
+          <li>
+            <a class="paper-title" href="https://zenodo.org/records/21389758">THE VEIL AND THE WALL: Theological Interpretation of Riemann Hypothesis and P versus NP</a>
+            <span class="paper-meta">Zenodo record 21389758</span>
+          </li>
+        </ul>
+      </section>
+    </div>
+    <!-- EPISTEMOLOGY -->
+    <div class="tabpanel" role="tabpanel" id="panel-epistemology" aria-labelledby="tab-epistemology" hidden>
+      <section class="card" aria-labelledby="epistemology-h">
+        <p class="eyebrow">Epistemology</p>
+        <h2 id="epistemology-h">Epistemology</h2>
+        <p class="count-note">3 works &middot; Zenodo records, newest first</p>
+        <ul class="records">
+          <li>
+                      <a class="paper-title" href="https://zenodo.org/records/23117445">Trisduction · The Geometric Mother Codex · The Unabridged Register of Record</a>
+                      <span class="paper-meta">Zenodo record 23117445</span>
+                    </li>
+          <li>
+                      <a class="paper-title" href="https://zenodo.org/records/22217783">TRISDUCTION: A Linguistically, Topologically, and Mathematically Sealed Verification Architecture: Triaxial Orthogonality, Twelve-Gate Closure, the Quaternionic Completion · A Condensed Codex of the Trisduction with Apex Harvest, the Sealed Defense, and the Non-Gödelian Verdicts</a>
+                      <span class="paper-meta">Zenodo record 22217783</span>
+                    </li>
+          <li>
+                      <a class="paper-title" href="https://zenodo.org/records/21765303">Condensed TRISDUCTION: A Linguistically, Topologically, and Mathematically Sealed Verification Architecture: Triaxial Orthogonality, Twelve-Gate Closure, the Quaternionic Completion · A Condensed Codex of the Trisduction with Apex Harvest, the Sealed Defense, and the Non-Gödelian Verdicts</a>
+                      <span class="paper-meta">Zenodo record 21765303</span>
+                    </li>
+        </ul>
+      </section>
+    </div>
+
+
+    <section class="card card--dark" aria-labelledby="provenance">
+      <p class="eyebrow">Provenance</p>
+      <h2 id="provenance">Provenance</h2>
+      <p>Every work in this corpus is deposited publicly before it is submitted anywhere: the public git history and the Zenodo records above are the timestamps of record. AI disclosure: content, gate, logic and seed are developed manually by the author; AI agents (Anthropic Claude, principally) performed the Lean compilation for the mathematics papers, stress testing, adversarial review and scribal preparation, as disclosed in each paper. AI is not an author.</p>
+    </section>
+  </main>
+
+  <footer>
+    Trisduction <span class="dot">·</span> All papers are published under CC BY 4.0 unless a record states otherwise.<br>
+    Public library: <a href="https://github.com/1000sapients/Trisduction">github.com/1000sapients/Trisduction</a>
+  </footer>
+
+</div>
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var panels = {};
+  tabs.forEach(function(t){ panels[t.getAttribute('data-tab')] = document.getElementById('panel-' + t.getAttribute('data-tab')); });
+  function activate(key, focus){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === key;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if(on && focus) t.focus();
+    });
+    Object.keys(panels).forEach(function(k){
+      if(panels[k]) panels[k].hidden = (k !== key);
+    });
+    try{ history.replaceState(null,'','#'+key); }catch(e){}
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ activate(t.getAttribute('data-tab'), false); });
+    t.addEventListener('keydown', function(e){
+      var idx = null;
+      if(e.key === 'ArrowRight') idx = (i+1) % tabs.length;
+      else if(e.key === 'ArrowLeft') idx = (i-1+tabs.length) % tabs.length;
+      else if(e.key === 'Home') idx = 0;
+      else if(e.key === 'End') idx = tabs.length-1;
+      if(idx !== null){ e.preventDefault(); activate(tabs[idx].getAttribute('data-tab'), true); }
+    });
+  });
+  var initial = (location.hash||'').replace('#','');
+  if(panels[initial]) activate(initial, false);
+})();
+</script>
+</body>
+</html>
